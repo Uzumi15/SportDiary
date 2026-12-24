@@ -29,3 +29,6 @@ __pycache__/
 # Operating system
 Thumbs.db
 .DS_Store
+
+# Generated workout exports
+workouts_*.csv
