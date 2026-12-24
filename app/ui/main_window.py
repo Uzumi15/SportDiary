@@ -22,6 +22,27 @@ from PySide6.QtWidgets import (
 
 from app.models import Exercise, Workout
 from app.services import ExerciseService, WorkoutService
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import (
+    QButtonGroup,
+    QFileDialog,
+    QGridLayout,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QMessageBox,
+    QPushButton,
+    QStackedWidget,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+from app.models import Exercise, Workout
+from app.services import ExerciseService, StatisticsService, WorkoutService
 from app.ui.dialogs import (
     ExerciseDialog,
     WorkoutDetailsDialog,
@@ -793,24 +814,58 @@ class StatisticsPage(QWidget):
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
-        self._workouts_service = workout_service
-        self._exercises_service = exercise_service
+        self._statistics_service = StatisticsService(
+            workout_service=workout_service,
+            exercise_service=exercise_service,
+        )
 
         self._total_workouts = QLabel("—")
         self._total_exercises = QLabel("—")
+        self._total_workout_exercises = QLabel("—")
+        self._total_duration = QLabel("—")
         self._top_category = QLabel("—")
         self._last_workout = QLabel("—")
+        self._category_distribution = QLabel("—")
+        self._workouts_by_date = QLabel("—")
+
+        for label in (
+            self._last_workout,
+            self._category_distribution,
+            self._workouts_by_date,
+        ):
+            label.setWordWrap(True)
+
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(32)
+        grid.setVerticalSpacing(16)
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
+
+        metrics = [
+            ("Тренировок:", self._total_workouts),
+            ("Упражнений в каталоге:", self._total_exercises),
+            ("Записей упражнений в тренировках:", self._total_workout_exercises),
+            ("Суммарная продолжительность:", self._total_duration),
+            ("Самая частая категория:", self._top_category),
+            ("Последняя тренировка:", self._last_workout),
+            ("Распределение по категориям:", self._category_distribution),
+            ("Тренировки по датам:", self._workouts_by_date),
+        ]
+
+        for index, (title, value_label) in enumerate(metrics):
+            row = index // 2
+            col = index % 2
+            grid.addWidget(
+                self._stat_row(title, value_label),
+                row,
+                col,
+                Qt.AlignmentFlag.AlignTop,
+            )
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 24, 24, 24)
-        layout.setSpacing(12)
-
-        layout.addWidget(self._stat_row("Тренировок:", self._total_workouts))
-        layout.addWidget(
-            self._stat_row("Упражнений в каталоге:", self._total_exercises)
-        )
-        layout.addWidget(self._stat_row("Самая частая категория:", self._top_category))
-        layout.addWidget(self._stat_row("Последняя тренировка:", self._last_workout))
+        layout.setSpacing(16)
+        layout.addLayout(grid)
         layout.addStretch(1)
 
         self.reload()
@@ -820,6 +875,7 @@ class StatisticsPage(QWidget):
         row = QWidget()
         box = QVBoxLayout(row)
         box.setContentsMargins(0, 0, 0, 0)
+        box.setSpacing(4)
         header = QLabel(title)
         header.setObjectName("statTitle")
         box.addWidget(header)
@@ -827,24 +883,62 @@ class StatisticsPage(QWidget):
         box.addWidget(value_label)
         return row
 
+    @staticmethod
+    def _format_duration(total_seconds: int) -> str:
+        """Форматирует продолжительность в секундах в читаемый вид."""
+        if total_seconds <= 0:
+            return "0 сек"
+        hours, remainder = divmod(total_seconds, 3600)
+        minutes, seconds = divmod(remainder, 60)
+        parts: list[str] = []
+        if hours:
+            parts.append(f"{hours} ч")
+        if minutes:
+            parts.append(f"{minutes} мин")
+        if seconds or not parts:
+            parts.append(f"{seconds} сек")
+        return f"{' '.join(parts)} ({total_seconds} сек)"
+
     def reload(self) -> None:
-        workouts = self._workouts_service.get_all_workouts()
-        exercises = self._exercises_service.get_all_exercises()
+        total_workouts = self._statistics_service.get_total_workouts()
+        total_exercises = self._statistics_service.get_total_exercises()
+        total_workout_exercises = (
+            self._statistics_service.get_total_workout_exercises()
+        )
+        total_duration = self._statistics_service.get_total_duration()
+        top_category = self._statistics_service.get_most_frequent_category()
+        last_workout = self._statistics_service.get_last_workout()
+        category_distribution = self._statistics_service.get_category_distribution()
+        workouts_by_date = self._statistics_service.get_workouts_by_date()
 
-        self._total_workouts.setText(str(len(workouts)))
-        self._total_exercises.setText(str(len(exercises)))
+        self._total_workouts.setText(str(total_workouts))
+        self._total_exercises.setText(str(total_exercises))
+        self._total_workout_exercises.setText(str(total_workout_exercises))
+        self._total_duration.setText(self._format_duration(total_duration))
+        self._top_category.setText(top_category if top_category else "—")
 
-        if exercises:
-            categories = Counter(e.category for e in exercises)
-            self._top_category.setText(categories.most_common(1)[0][0])
-        else:
-            self._top_category.setText("—")
-
-        if workouts:
-            last = workouts[0]
-            self._last_workout.setText(f"{last.date} — {last.title}")
+        if last_workout is not None:
+            self._last_workout.setText(f"{last_workout.date} — {last_workout.title}")
         else:
             self._last_workout.setText("—")
+
+        if category_distribution:
+            dist_text = "\n".join(
+                f"{category}: {count}"
+                for category, count in category_distribution.items()
+            )
+            self._category_distribution.setText(dist_text)
+        else:
+            self._category_distribution.setText("—")
+
+        if workouts_by_date:
+            dates_text = "\n".join(
+                f"{workout_date}: {count}"
+                for workout_date, count in workouts_by_date.items()
+            )
+            self._workouts_by_date.setText(dates_text)
+        else:
+            self._workouts_by_date.setText("—")
 
 
 # ---------------------------------------------------------------------------
