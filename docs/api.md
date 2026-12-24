@@ -506,11 +506,13 @@ remove_exercise(item_id: int) -> bool
 ```python
 from app.utils.validators import validate_workout
 
-valid, errors = validate_workout({
-    "title": "Демонстрационная запись",
-    "date": "2026-12-24",
-    "notes": "",
-})
+valid, errors = validate_workout(
+    {
+        "title": "Демонстрационная запись",
+        "date": "2026-12-24",
+        "notes": "",
+    }
+)
 ```
 
 Дополнительного запрета будущих дат, обязательных калорий и закрытого списка упражнений нет.
