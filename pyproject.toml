@@ -1,0 +1,53 @@
+# SportDiary — Project configuration
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+indent-width = 4
+
+extend-exclude = [
+    ".venv",
+    "venv",
+    "data",
+    "resources",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # PEP 8 errors
+    "W",    # PEP 8 warnings
+    "F",    # Pyflakes
+    "I",    # Import sorting
+    "B",    # Bugbear
+    "UP",   # Python upgrade
+    "SIM",  # Code simplification
+]
+
+ignore = [
+    "E501",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "lf"
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+
+testpaths = ["tests"]
+pythonpath = ["."]
+
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+addopts = "-ra --strict-markers --strict-config"
+
+markers = [
+    "unit: isolated unit tests",
+    "integration: component integration tests",
+    "database: SQLite database tests",
+    "ui: graphical interface tests",
+]

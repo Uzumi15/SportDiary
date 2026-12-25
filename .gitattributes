@@ -1,0 +1,41 @@
+# SportDiary — Git attributes
+
+# Normalize text files
+* text=auto eol=lf
+
+# Python
+*.py text eol=lf
+
+# Documentation
+*.md text eol=lf
+*.txt text eol=lf
+
+# Configuration
+*.toml text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+
+# Database schema
+*.sql text eol=lf
+
+# Interface resources
+*.qss text eol=lf
+*.ui text eol=lf
+*.svg text eol=lf
+
+# Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.gif binary
+*.webp binary
+*.pdf binary
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
