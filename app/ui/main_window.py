@@ -1,27 +1,5 @@
 from __future__ import annotations
 
-from collections import Counter
-
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import (
-    QButtonGroup,
-    QFileDialog,
-    QHBoxLayout,
-    QHeaderView,
-    QLabel,
-    QLineEdit,
-    QMainWindow,
-    QMessageBox,
-    QPushButton,
-    QStackedWidget,
-    QTableWidget,
-    QTableWidgetItem,
-    QVBoxLayout,
-    QWidget,
-)
-
-from app.models import Exercise, Workout
-from app.services import ExerciseService, WorkoutService
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QButtonGroup,
@@ -902,9 +880,7 @@ class StatisticsPage(QWidget):
     def reload(self) -> None:
         total_workouts = self._statistics_service.get_total_workouts()
         total_exercises = self._statistics_service.get_total_exercises()
-        total_workout_exercises = (
-            self._statistics_service.get_total_workout_exercises()
-        )
+        total_workout_exercises = self._statistics_service.get_total_workout_exercises()
         total_duration = self._statistics_service.get_total_duration()
         top_category = self._statistics_service.get_most_frequent_category()
         last_workout = self._statistics_service.get_last_workout()
