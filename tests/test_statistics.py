@@ -125,3 +125,55 @@ def test_statistics_last_workout_same_date_returns_latest_id(
     last = statistics_service.get_last_workout()
     assert last is not None
     assert last.title == "Вторая за день"
+
+
+def test_statistics_category_case_insensitive(
+    statistics_service: StatisticsService,
+    workout_service: WorkoutService,
+    exercise_service: ExerciseService,
+) -> None:
+    """Категории с разным регистром должны объединяться."""
+    first = exercise_service.create_exercise(
+        "Жим",
+        "Силовые",
+    )
+
+    second = exercise_service.create_exercise(
+        "Присед",
+        "силовые",
+    )
+
+    third = exercise_service.create_exercise(
+        "Тяга",
+        "СИЛОВЫЕ",
+    )
+
+    workout = workout_service.create_workout(
+        "Тестовая тренировка",
+        "2026-12-25",
+    )
+
+    assert first.id and second.id and third.id and workout.id
+
+    workout_service.add_exercise(
+        workout.id,
+        first.id,
+        sets=3,
+    )
+
+    workout_service.add_exercise(
+        workout.id,
+        second.id,
+        sets=3,
+    )
+
+    workout_service.add_exercise(
+        workout.id,
+        third.id,
+        sets=3,
+    )
+
+    distribution = statistics_service.get_category_distribution()
+
+    assert distribution == {"Силовые": 3}
+    assert statistics_service.get_most_frequent_category() == "Силовые"
