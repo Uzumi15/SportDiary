@@ -21,7 +21,7 @@ def main() -> int:
         app.installTranslator(translator)
 
     app.setApplicationName("SportDiary")
-    app.setApplicationVersion("0.1.0")
+    app.setApplicationVersion("1.0.0")
     app.setStyleSheet(STYLESHEET)
 
     try:
